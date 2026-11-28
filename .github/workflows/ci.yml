@@ -287,8 +287,10 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      # -count=1 keeps a cached result restored by actions/setup-go from
+      # passing a change the cache key does not see, as test-ci does.
       - name: Run documentation sync guards
-        run: go test -tags test ./cmd/yt2column ./cmd/fixprguard ./cmd/chief ./cmd/mergepr ./cmd/numreserve ./internal/pipeline ./internal/chief
+        run: go test -tags test -count=1 ./cmd/yt2column ./cmd/fixprguard ./cmd/chief ./cmd/mergepr ./cmd/numreserve ./internal/pipeline ./internal/chief
 
   # Runs on every pull request, independent of the change classification, so a
   # private key committed anywhere in the repository fails CI.
