@@ -204,12 +204,7 @@ func verdictCases() []verdictCase {
 // temporary file the recipe created was removed.
 func TestMakeDeadcodeVerdict(t *testing.T) {
 	t.Parallel()
-	// Read the Makefile from this process before running make: a file the test
-	// process opens is part of the test's cache key, so editing the Makefile
-	// alone cannot leave a cached PASS behind.
-	if _, err := os.ReadFile(filepath.Join(repositoryRoot, "Makefile")); err != nil {
-		t.Fatalf("read the Makefile: %v", err)
-	}
+	readMakefile(t)
 	makePath, err := exec.LookPath("make")
 	if err != nil {
 		t.Fatalf("make is not on PATH: %v", err)
@@ -675,11 +670,7 @@ func TestMakeDeadcodeScope(t *testing.T) {
 	if err != nil {
 		t.Skip("the deadcode command is not on PATH; install it with go install golang.org/x/tools/cmd/deadcode@latest, then rerun with -count=1")
 	}
-	// Read the Makefile from this process so editing it alone cannot leave a
-	// cached PASS behind.
-	if _, err := os.ReadFile(filepath.Join(repositoryRoot, "Makefile")); err != nil {
-		t.Fatalf("read the Makefile: %v", err)
-	}
+	readMakefile(t)
 	makePath, err := exec.LookPath("make")
 	if err != nil {
 		t.Fatalf("make is not on PATH: %v", err)
