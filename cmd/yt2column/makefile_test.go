@@ -214,6 +214,7 @@ func TestCLIIntegrationTestBuildTag(t *testing.T) {
 // change the expansion.
 func makeDryRun(t *testing.T, target string) string {
 	t.Helper()
+	readMakefile(t)
 	makePath, err := exec.LookPath("make")
 	if err != nil {
 		t.Fatalf("make is not on PATH: %v", err)
@@ -226,6 +227,17 @@ func makeDryRun(t *testing.T, target string) string {
 		t.Fatalf("make -n %s error = %v, output:\n%s", target, err, output)
 	}
 	return string(output)
+}
+
+// readMakefile reads the Makefile from the test process before a test runs
+// make on it: a file the test process opens is part of the test's cache key,
+// while a file only make opens is not, so editing the Makefile alone cannot
+// leave a cached PASS behind.
+func readMakefile(t *testing.T) {
+	t.Helper()
+	if _, err := os.ReadFile(filepath.Join(repositoryRoot, "Makefile")); err != nil {
+		t.Fatalf("read the Makefile: %v", err)
+	}
 }
 
 // builtPackages returns the packages and output files of the `go build` lines
@@ -414,6 +426,7 @@ func (s recipeStub) set(t *testing.T, name, content string) {
 // environment of PATH (the fake go first), HOME, and TMPDIR only, plus extra.
 func (s recipeStub) command(t *testing.T, extra []string, args ...string) *exec.Cmd {
 	t.Helper()
+	readMakefile(t)
 	makePath, err := exec.LookPath("make")
 	if err != nil {
 		t.Fatalf("make is not on PATH: %v", err)
