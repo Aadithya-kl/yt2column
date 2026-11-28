@@ -159,7 +159,10 @@ func (r scriptRun) String() string {
 
 // runScript runs the script at the repository-relative path script (from
 // this package's directory) with bash and args, and checks that the run left
-// TMPDIR empty.
+// TMPDIR empty. It reads the script from this process before running it: a
+// file the test process opens is part of the test's cache key, while a file
+// only bash opens is not, so editing the script alone cannot leave a cached
+// PASS behind.
 func (f *gitFixture) runScript(bash scriptBash, script string, args []string, opts scriptRunOptions) scriptRun {
 	f.t.Helper()
 	if f.noScripts {
@@ -168,6 +171,9 @@ func (f *gitFixture) runScript(bash scriptBash, script string, args []string, op
 	abs, err := filepath.Abs(script)
 	if err != nil {
 		f.t.Fatalf("resolve the script path: %v", err)
+	}
+	if _, err := os.ReadFile(abs); err != nil { //nolint:gosec // the test's own script
+		f.t.Fatalf("read the script: %v", err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
